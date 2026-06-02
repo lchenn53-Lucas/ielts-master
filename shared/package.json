@@ -1,0 +1,8 @@
+{
+  "name": "shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IELTS Master - 共享类型定义",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}
