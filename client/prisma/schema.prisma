@@ -1,0 +1,138 @@
+// IELTS Master - Prisma Schema
+// 开发阶段使用 SQLite，生产环境切换为 PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 用户系统 ====================
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  name         String
+  avatar       String?
+  targetScore  Float?
+  examDate     DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assessments   Assessment[]
+  userWords     UserWord[]
+  essays        Essay[]
+  mockExams     MockExam[]
+  refreshTokens RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ==================== 能力测评 ====================
+
+model Assessment {
+  id          String    @id @default(uuid())
+  userId      String
+  type        String    // Listening | Reading | Writing | Speaking
+  score       Float?
+  answers     String    // JSON 字符串
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ==================== 词汇系统 ====================
+
+model Word {
+  id           String   @id @default(uuid())
+  word         String
+  translation  String
+  partOfSpeech String
+  level        String   // A1 | A2 | B1 | B2 | C1 | C2
+  examples     String   // JSON 字符串
+  createdAt    DateTime @default(now())
+
+  userWords UserWord[]
+}
+
+model UserWord {
+  id           String    @id @default(uuid())
+  userId       String
+  wordId       String
+  familiarity  Int       @default(1) // 1-5
+  lastReviewed DateTime?
+  nextReview   DateTime?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+}
+
+// ==================== 写作系统 ====================
+
+model Essay {
+  id         String   @id @default(uuid())
+  userId     String
+  taskType   String   // Task1 | Task2
+  title      String
+  content    String
+  wordCount  Int
+  submittedAt DateTime @default(now())
+
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews AIReview[]
+}
+
+model AIReview {
+  id              String   @id @default(uuid())
+  essayId         String
+  taskAchievement Float?   // 任务完成度 0-9
+  coherence       Float?   // 连贯与衔接 0-9
+  lexicalResource Float?   // 词汇丰富度 0-9
+  grammarAccuracy Float?   // 语法准确性 0-9
+  overallBand     Float?   // 综合评分
+  feedback        String   // AI 反馈
+  createdAt       DateTime @default(now())
+
+  essay Essay @relation(fields: [essayId], references: [id], onDelete: Cascade)
+}
+
+// ==================== 模考系统 ====================
+
+model MockExam {
+  id          String    @id @default(uuid())
+  userId      String
+  type        String    // Full | ListeningOnly | ReadingOnly | WritingOnly
+  status      String    @default("in_progress") // in_progress | completed
+  totalScore  Float?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sections MockExamSection[]
+}
+
+model MockExamSection {
+  id         String   @id @default(uuid())
+  mockExamId String
+  type       String   // Listening | Reading | Writing
+  score      Float?
+  answers    String   // JSON 字符串
+  timeSpent  Int?     // 秒
+
+  mockExam MockExam @relation(fields: [mockExamId], references: [id], onDelete: Cascade)
+}

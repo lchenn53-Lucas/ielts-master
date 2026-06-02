@@ -19,8 +19,8 @@ build/
 .env.production.local
 
 # Prisma
-server/prisma/*.db
-server/prisma/*.db-journal
+*.db
+*.db-journal
 
 # OS files
 .DS_Store
