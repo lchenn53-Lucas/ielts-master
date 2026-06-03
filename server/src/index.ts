@@ -13,7 +13,9 @@ const PORT = process.env.PORT || 3001;
 
 // 基础中间件
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: process.env.NODE_ENV === 'production'
+    ? (process.env.CLIENT_URL || 'http://localhost:3000')
+    : true, // 开发环境允许所有来源（方便手机端调试）
   credentials: true,
 }));
 app.use(express.json());

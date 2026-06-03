@@ -60,6 +60,8 @@ model Assessment {
 model Word {
   id           String   @id @default(uuid())
   word         String
+  phonetic     String?  // 音标 e.g., /ˈæn.ə.laɪz/
+  definition   String?  // 英文释义
   translation  String
   partOfSpeech String
   level        String   // A1 | A2 | B1 | B2 | C1 | C2
